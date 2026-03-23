@@ -1,0 +1,503 @@
+<!--
+Landing page for Neural Network for Text Generation
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Neural Network for Text Generation</title>
+  <!-- Modern font -->
+  <link href="https://fonts.googleapis.com/css?family=Segoe+UI:400,700&display=swap" rel="stylesheet">
+  <!-- Particles.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/tsparticles@3.3.0/tsparticles.bundle.min.js"></script>
+  <style>
+    :root {
+      --primary: #7f5af0;
+      --secondary: #2cb67d;
+      --bg-gradient: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+      --glass-bg: rgba(30, 32, 60, 0.7);
+      --glass-blur: 18px;
+      --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+      --border-radius: 1.5rem;
+      --nav-height: 64px;
+      --transition: 0.3s cubic-bezier(.4,0,.2,1);
+      --font-main: 'Segoe UI', 'Arial', sans-serif;
+      --text-main: #fff;
+      --text-muted: #a0aec0;
+      --footer-bg: #181a2a;
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-main);
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      scroll-behavior: smooth;
+      position: relative;
+      min-height: 100vh;
+    }
+
+    /* Particles background */
+    #tsparticles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Navigation Bar */
+    nav {
+      width: 100%;
+      height: var(--nav-height);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(20, 22, 40, 0.85);
+      backdrop-filter: blur(8px);
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 10;
+      box-shadow: 0 2px 16px 0 rgba(31, 38, 135, 0.15);
+    }
+    .nav-container {
+      width: 90%;
+      max-width: 1200px;
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+    }
+    .nav-link {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 1.05rem;
+      padding: 0.5rem 1.2rem;
+      border-radius: 2rem;
+      transition: background var(--transition), color var(--transition), transform var(--transition);
+      position: relative;
+    }
+    .nav-link.active, .nav-link:hover {
+      color: var(--primary);
+      background: rgba(127, 90, 240, 0.08);
+      transform: scale(1.08);
+    }
+
+    /* Main Content Card */
+    .main-card {
+      margin: calc(var(--nav-height) + 2.5rem) auto 2.5rem auto;
+      max-width: 700px;
+      background: var(--glass-bg);
+      box-shadow: var(--shadow);
+      border-radius: var(--border-radius);
+      padding: 2.5rem 2rem 2rem 2rem;
+      backdrop-filter: blur(var(--glass-blur));
+      border: 1.5px solid rgba(127, 90, 240, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: fadeIn 1.2s ease;
+      z-index: 2;
+      position: relative;
+    }
+
+    /* Hero Section */
+    .hero-title {
+      font-size: 2.5rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-align: center;
+      background: linear-gradient(90deg, var(--primary), #00c6fb 80%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+    .hero-subtitle {
+      font-size: 1.25rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-bottom: 2rem;
+      font-weight: 400;
+    }
+
+    /* Paragraphs */
+    .intro-paragraph {
+      font-size: 1.08rem;
+      color: #e0e0e0;
+      margin-bottom: 1.2rem;
+      line-height: 1.7;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.8s, transform 0.8s;
+    }
+    .intro-paragraph.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Continue Reading Button */
+    .continue-btn {
+      margin-top: 1.5rem;
+      padding: 0.85rem 2.2rem;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #fff;
+      background: linear-gradient(90deg, var(--primary), #00c6fb 80%);
+      border: none;
+      border-radius: 2rem;
+      box-shadow: 0 4px 24px 0 rgba(127, 90, 240, 0.15);
+      cursor: pointer;
+      transition: transform 0.22s cubic-bezier(.4,0,.2,1), box-shadow 0.22s, background 0.22s;
+      outline: none;
+      letter-spacing: 0.5px;
+    }
+    .continue-btn:hover {
+      transform: scale(1.07);
+      background: linear-gradient(90deg, #00c6fb, var(--primary) 80%);
+      box-shadow: 0 8px 32px 0 rgba(44, 182, 125, 0.18);
+    }
+
+    /* Sections */
+    section {
+      width: 100%;
+      max-width: 900px;
+      margin: 2.5rem auto 0 auto;
+      padding: 2.5rem 1.5rem 2rem 1.5rem;
+      background: rgba(30, 32, 60, 0.65);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(var(--glass-blur));
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 2.5rem;
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s, transform 0.8s;
+    }
+    section.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .section-content {
+      flex: 2;
+    }
+    .section-heading {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 0.7rem;
+    }
+    .section-desc {
+      color: #d1d5db;
+      font-size: 1.08rem;
+      margin-bottom: 0.5rem;
+      line-height: 1.6;
+    }
+    .section-placeholder {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      font-style: italic;
+    }
+    .section-img {
+      flex: 1;
+      min-width: 80px;
+      max-width: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .section-img img, .section-img svg {
+      width: 100%;
+      max-width: 90px;
+      filter: drop-shadow(0 2px 12px #7f5af0aa);
+      opacity: 0.85;
+    }
+
+    /* Footer */
+    footer {
+      width: 100%;
+      background: var(--footer-bg);
+      color: var(--text-muted);
+      text-align: center;
+      padding: 1.5rem 0 1rem 0;
+      font-size: 1rem;
+      letter-spacing: 0.2px;
+      margin-top: 3rem;
+      border-top: 1px solid rgba(127, 90, 240, 0.08);
+    }
+    .footer-title {
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-bottom: 0.2rem;
+      display: block;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 900px) {
+      section {
+        flex-direction: column;
+        gap: 1.5rem;
+        padding: 2rem 1rem;
+      }
+      .main-card {
+        padding: 2rem 1rem 1.5rem 1rem;
+      }
+    }
+    @media (max-width: 600px) {
+      nav {
+        height: 54px;
+      }
+      .nav-container {
+        gap: 1rem;
+      }
+      .main-card {
+        margin-top: 70px;
+        padding: 1.2rem 0.5rem 1rem 0.5rem;
+      }
+      section {
+        padding: 1.2rem 0.5rem;
+      }
+      .hero-title {
+        font-size: 1.5rem;
+      }
+      .section-heading {
+        font-size: 1.15rem;
+      }
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(40px);}
+      to { opacity: 1; transform: translateY(0);}
+    }
+  </style>
+</head>
+<body>
+  <!-- Particles Background -->
+  <div id="tsparticles"></div>
+  <!-- Navigation Bar -->
+  <nav>
+    <div class="nav-container">
+      <a href="#introduction" class="nav-link active">Introduction</a>
+      <a href="#model" class="nav-link">Model</a>
+      <a href="#dataset" class="nav-link">Dataset</a>
+      <a href="#generation" class="nav-link">Generation</a>
+      <a href="#results" class="nav-link">Results</a>
+      <a href="#research" class="nav-link">Research</a>
+    </div>
+  </nav>
+
+  <!-- Main Content Card / Hero Section -->
+  <div class="main-card" id="introduction">
+    <div class="hero-title">Neural Network for Text Generation</div>
+    <div class="hero-subtitle">Generating human-like text using deep learning and AI models</div>
+    <div class="intro-paragraph" id="p1">
+      Text generation is a fundamental task in artificial intelligence, enabling machines to produce coherent and contextually relevant text. It powers applications like chatbots, virtual assistants, and content creation tools, making human-computer interaction more natural and efficient.
+    </div>
+    <div class="intro-paragraph" id="p2">
+      Neural networks such as Recurrent Neural Networks (RNN), Long Short-Term Memory (LSTM), and Transformers are at the core of modern text generation. These models learn patterns and dependencies in language, allowing them to generate text that mimics human writing styles and adapts to various contexts.
+    </div>
+    <div class="intro-paragraph" id="p3">
+      Applications of text generation span from conversational AI and story generation to code synthesis and automated reporting. As these models advance, they continue to revolutionize industries by automating creative and analytical writing tasks.
+    </div>
+    <button class="continue-btn" onclick="document.getElementById('model').scrollIntoView({behavior:'smooth'})">
+      Continue Reading
+    </button>
+  </div>
+
+  <!-- Model Section -->
+  <section id="model">
+    <div class="section-img">
+      <!-- AI Brain SVG Icon -->
+      <svg viewBox="0 0 64 64" fill="none">
+        <circle cx="32" cy="32" r="28" fill="#7f5af0" opacity="0.18"/>
+        <path d="M32 12a20 20 0 100 40 20 20 0 000-40zm0 36a16 16 0 110-32 16 16 0 010 32z" fill="#7f5af0"/>
+        <circle cx="32" cy="32" r="6" fill="#2cb67d"/>
+      </svg>
+    </div>
+    <div class="section-content">
+      <div class="section-heading">Model</div>
+      <div class="section-desc">
+        Our project leverages advanced neural architectures such as LSTM (Long Short-Term Memory) and Transformer networks for generating high-quality text. LSTMs are effective at capturing sequential dependencies, making them suitable for tasks where word order and context matter. Transformers, on the other hand, use self-attention mechanisms to model relationships between all words in a sequence simultaneously, enabling faster training and superior performance on large datasets. We utilize pre-trained language models and fine-tune them for specific text generation tasks, ensuring both fluency and relevance in the generated output. The architecture is designed to balance creativity with coherence, producing text that is both engaging and contextually appropriate.
+      </div>
+      <div class="section-placeholder"><strong>Key Features:</strong><ul><li>Stacked LSTM/Transformer layers for deep contextual understanding</li><li>Self-attention for capturing long-range dependencies</li><li>Fine-tuning on domain-specific data</li><li>Regularization techniques to prevent overfitting</li></ul></div>
+    </div>
+  </section>
+
+  <!-- Dataset Section -->
+  <section id="dataset">
+    <div class="section-img">
+      <!-- Dataset Icon SVG -->
+      <svg viewBox="0 0 64 64" fill="none">
+        <ellipse cx="32" cy="32" rx="28" ry="18" fill="#00c6fb" opacity="0.18"/>
+        <rect x="16" y="24" width="32" height="16" rx="8" fill="#00c6fb"/>
+        <rect x="24" y="32" width="16" height="8" rx="4" fill="#7f5af0"/>
+      </svg>
+    </div>
+    <div class="section-content">
+      <div class="section-heading">Dataset</div>
+      <div class="section-desc">
+        The model is trained on a diverse collection of text datasets, including open-source corpora such as Wikipedia, news articles, books, and conversational data. This diversity ensures the model learns a wide range of vocabulary, grammar, and writing styles. Data preprocessing steps include tokenization, normalization, and filtering to remove noise and irrelevant content. We also augment the dataset with domain-specific samples to tailor the model for specialized applications. The quality and size of the dataset directly impact the model's ability to generate coherent and contextually accurate text.
+      </div>
+      <div class="section-placeholder"><strong>Dataset Highlights:</strong><ul><li>Millions of sentences from multiple domains</li><li>Balanced representation of topics and genres</li><li>Preprocessing for clean, high-quality input</li><li>Custom datasets for targeted use-cases</li></ul></div>
+    </div>
+  </section>
+
+  <!-- Generation Section -->
+  <section id="generation">
+    <div class="section-img">
+      <!-- Generation Icon SVG -->
+      <svg viewBox="0 0 64 64" fill="none">
+        <rect x="8" y="16" width="48" height="32" rx="16" fill="#2cb67d" opacity="0.18"/>
+        <path d="M20 32h24M32 20v24" stroke="#2cb67d" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="section-content">
+      <div class="section-heading">Generation</div>
+      <div class="section-desc">
+        The text generation process begins with a user-provided prompt, which is encoded and passed through the neural network. The model predicts the next word or token in the sequence, iteratively generating text until a stopping criterion is met. We employ advanced decoding strategies such as temperature sampling (to control randomness), top-k and top-p (nucleus) sampling (to limit the candidate pool), and beam search (to optimize for the most likely sequences). These techniques allow us to balance creativity, diversity, and coherence in the generated output. The system can generate anything from short responses to long-form articles, adapting to the context and style of the prompt.
+      </div>
+      <div class="section-placeholder"><strong>Generation Techniques:</strong><ul><li>Prompt-based generation for flexible outputs</li><li>Temperature, top-k, and top-p sampling</li><li>Beam search for optimal sequence selection</li><li>Support for both short and long-form text</li></ul></div>
+    </div>
+  </section>
+
+  <!-- Results Section -->
+  <section id="results">
+    <div class="section-img">
+      <!-- Results Icon SVG -->
+      <svg viewBox="0 0 64 64" fill="none">
+        <circle cx="32" cy="32" r="28" fill="#2cb67d" opacity="0.18"/>
+        <path d="M20 40l8-8 8 8 8-16" stroke="#7f5af0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="section-content">
+      <div class="section-heading">Results</div>
+      <div class="section-desc">
+        Our models achieve state-of-the-art results in generating human-like text, as measured by both quantitative and qualitative metrics. We evaluate performance using perplexity (measuring how well the model predicts the next word), BLEU score (for similarity to reference text), and human evaluation (for fluency and relevance). Generated samples are reviewed for coherence, creativity, and adaptability to different prompts. The results demonstrate the model's ability to produce text that is indistinguishable from human writing in many scenarios, with strong performance across a variety of tasks and domains.
+      </div>
+      <div class="section-placeholder"><strong>Results Overview:</strong><ul><li>Low perplexity and high BLEU scores</li><li>Human evaluators rate outputs as highly natural</li><li>Consistent performance across multiple domains</li><li>Examples available upon request</li></ul></div>
+    </div>
+  </section>
+
+  <!-- Research Section -->
+  <section id="research">
+    <div class="section-img">
+      <!-- Research Icon SVG -->
+      <svg viewBox="0 0 64 64" fill="none">
+        <ellipse cx="32" cy="32" rx="28" ry="18" fill="#7f5af0" opacity="0.18"/>
+        <path d="M32 20v24M24 32h16" stroke="#00c6fb" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="section-content">
+      <div class="section-heading">Research</div>
+      <div class="section-desc">
+        This project builds upon the latest research in deep learning and natural language processing. We incorporate innovations from recent papers on Transformer architectures, attention mechanisms, and large-scale language models. Our research explores methods for improving text generation quality, such as reinforcement learning from human feedback (RLHF), transfer learning, and prompt engineering. We also investigate ethical considerations, including bias mitigation and responsible AI deployment. By staying at the forefront of NLP research, we ensure our models remain effective, safe, and aligned with user needs.
+      </div>
+      <div class="section-placeholder"><strong>Research Directions:</strong><ul><li>Exploring new Transformer variants</li><li>Incorporating RLHF and prompt engineering</li><li>Addressing ethical and societal impacts</li><li>Continuous benchmarking against state-of-the-art</li></ul></div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <span class="footer-title">Neural Network for Text Generation</span>
+    <span>Showcasing AI-powered text generation using deep learning models.</span>
+  </footer>
+
+  <!-- Fade-in on scroll animation script and particles.js config -->
+  <script>
+    // Fade in paragraphs and sections on scroll
+    function revealOnScroll() {
+      const reveals = document.querySelectorAll('.intro-paragraph, section');
+      const windowHeight = window.innerHeight;
+      reveals.forEach(el => {
+        const elementTop = el.getBoundingClientRect().top;
+        if (elementTop < windowHeight - 60) {
+          el.classList.add('visible');
+        }
+      });
+    }
+    window.addEventListener('scroll', revealOnScroll);
+    window.addEventListener('load', () => {
+      // Initial reveal for hero paragraphs
+      setTimeout(() => {
+        document.getElementById('p1').classList.add('visible');
+      }, 200);
+      setTimeout(() => {
+        document.getElementById('p2').classList.add('visible');
+      }, 600);
+      setTimeout(() => {
+        document.getElementById('p3').classList.add('visible');
+      }, 1000);
+      revealOnScroll();
+    });
+
+    // Navigation active state on click/scroll
+    const navLinks = document.querySelectorAll('.nav-link');
+    function setActiveNav() {
+      let fromTop = window.scrollY + 80;
+      navLinks.forEach(link => {
+        let section = document.querySelector(link.getAttribute('href'));
+        if (
+          section &&
+          section.offsetTop <= fromTop &&
+          section.offsetTop + section.offsetHeight > fromTop
+        ) {
+          navLinks.forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+        }
+      });
+    }
+    window.addEventListener('scroll', setActiveNav);
+
+    // Interactive particles background
+    window.addEventListener('DOMContentLoaded', () => {
+      tsParticles.load("tsparticles", {
+        background: { color: "transparent" },
+        fullScreen: { enable: false },
+        particles: {
+          number: { value: 80, density: { enable: true, area: 800 } },
+          color: { value: ["#7f5af0", "#00c6fb", "#2cb67d"] },
+          shape: { type: "circle" },
+          opacity: { value: 0.5, random: true },
+          size: { value: 3, random: { enable: true, minimumValue: 1 } },
+          move: {
+            enable: true,
+            speed: 1.2,
+            direction: "none",
+            random: false,
+            straight: false,
+            outModes: { default: "out" }
+          },
+          links: {
+            enable: true,
+            distance: 120,
+            color: "#7f5af0",
+            opacity: 0.25,
+            width: 1.2
+          }
+        },
+        interactivity: {
+          events: {
+            onHover: { enable: true, mode: "repulse" },
+            onClick: { enable: true, mode: "push" }
+          },
+          modes: {
+            repulse: { distance: 80, duration: 0.4 },
+            push: { quantity: 4 }
+          }
+        },
+        detectRetina: true
+      });
+    });
+  </script>
+</body>
+</html>
